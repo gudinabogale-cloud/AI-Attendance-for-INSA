@@ -1,0 +1,1519 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INSA AI Attendance System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#060b1a;--s1:rgba(255,255,255,.07);--bd:rgba(255,255,255,.12);--txt:#e8f0ff;--mut:#7a84a8;--green:#00e5a0;--blue:#4c8bff;--red:#f43f5e;--yellow:#fbbf24;--purple:#a855f7}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+/* BG */
+.orb{position:fixed;border-radius:50%;filter:blur(110px);animation:drift 20s ease-in-out infinite;pointer-events:none;z-index:0}
+.o1{width:600px;height:600px;background:radial-gradient(circle,rgba(0,229,160,.28),transparent 68%);top:-200px;left:-150px}
+.o2{width:500px;height:500px;background:radial-gradient(circle,rgba(76,139,255,.24),transparent 68%);bottom:-150px;right:-100px;animation-delay:-9s}
+.o3{width:380px;height:380px;background:radial-gradient(circle,rgba(168,85,247,.18),transparent 68%);top:40%;left:55%;animation-delay:-16s}
+@keyframes drift{0%,100%{transform:translate(0,0)}33%{transform:translate(60px,-40px)}66%{transform:translate(-40px,60px)}}
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:52px 52px;animation:gs 20s linear infinite;z-index:0}
+@keyframes gs{to{background-position:52px 52px}}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;background:linear-gradient(180deg,#1a3a8f,#0d2461 60%,#061840);display:flex;flex-direction:column;z-index:50;transition:.3s}
+.sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px}
+.sb-logo img{width:50px;height:50px;object-fit:contain;border-radius:8px;background:#fff;padding:2px}
+.sb-logo .sn{font-size:12px;font-weight:800;color:rgba(255,255,255,.85);letter-spacing:1px}
+.sb-logo .sd{font-size:10px;color:rgba(255,255,255,.45);line-height:1.4;margin-top:2px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+.sn-item{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:10px;color:rgba(255,255,255,.6);cursor:pointer;font-size:13.5px;font-weight:600;transition:.2s;border:none;background:none;width:100%;text-align:left}
+.sn-item i{width:18px;text-align:center;font-size:14px}
+.sn-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.sn-item.active{background:rgba(255,255,255,.18);color:#fff}
+.sn-item.active i{color:#4ade80}
+.sb-bottom{padding:10px}
+.sb-logout{color:rgba(255,100,100,.8)!important}
+/* TOPBAR */
+.topbar{position:fixed;left:220px;right:0;top:0;height:64px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:40;box-shadow:0 1px 8px rgba(0,0,0,.07)}
+.tb-left{display:flex;align-items:center;gap:14px}
+.tb-logos{display:flex;align-items:center;gap:10px}
+.tb-logos img{height:50px;width:50px;object-fit:contain}
+.tb-div{width:1px;height:40px;background:#cbd5e1;margin:0 8px}
+.tb-title h1{font-size:19px;font-weight:900;color:#1e3a8a;line-height:1.1}
+.tb-title p{font-size:11px;color:#64748b;font-style:italic}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-clock .tc{font-size:18px;font-weight:800;color:#1e3a8a;font-variant-numeric:tabular-nums;line-height:1}
+.tb-clock .td{font-size:11px;color:#64748b}
+.tb-user{display:flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;color:#1e3a8a;cursor:default}
+/* MAIN */
+.main{margin-left:220px;padding-top:64px;min-height:100vh;background:linear-gradient(160deg,#0a0f2e,#1a0a4a 40%,#0d1a3a 70%,#0a1428);position:relative;z-index:1}
+.wrap{padding:22px 24px 60px}
+/* LANDING */
+.landing{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 64px)}
+.cam-panel{background:#0d1b2a;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.cam-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.cam-hdr h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cam-online{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#4ade80}
+.cam-online span{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.18}}
+.cam-view{flex:1;position:relative;background:#000;overflow:hidden;min-height:300px}
+.cam-view img{width:100%;height:100%;object-fit:cover;display:block}
+/* corner brackets */
+.cbr{position:absolute;pointer-events:none}
+.cbr::before,.cbr::after{content:'';position:absolute;width:28px;height:28px;border-color:#4ade80;border-style:solid}
+.cbr.tl::before{top:14px;left:14px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.cbr.tr::before{top:14px;right:14px;border-width:3px 3px 0 0;border-radius:0 4px 0 0}
+.cbr.bl::before{bottom:14px;left:14px;border-width:0 0 3px 3px;border-radius:0 0 0 4px}
+.cbr.br::before{bottom:14px;right:14px;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.cbr::after{display:none}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#4ade80,transparent);box-shadow:0 0 14px #4ade80;animation:scan 2.5s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%,100%{top:4%}50%{top:93%}}
+.face-chips{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:92%;pointer-events:none}
+.fc{padding:5px 13px;border-radius:99px;font-size:12px;font-weight:700;backdrop-filter:blur(8px);border:1px solid;animation:pop .3s ease both}
+.fc.known{background:rgba(0,0,0,.65);border-color:rgba(74,222,128,.7);color:#4ade80}
+.fc.unknown{background:rgba(0,0,0,.65);border-color:rgba(239,68,68,.55);color:#f87171}
+@keyframes pop{from{scale:.5;opacity:0}}
+.cam-bottom{background:#0d1b2a;border-top:1px solid rgba(255,255,255,.08);padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+#landingStatus{text-align:center;font-size:13px;color:rgba(255,255,255,.5);min-height:18px;transition:color .3s}
+#landingStatus.ok{color:#4ade80}
+#landingStatus.err{color:#f87171}
+#landingStatus.info{color:#60a5fa}
+#landingBtn{width:100%;padding:13px;border:none;border-radius:11px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 4px 20px rgba(16,185,129,.4);transition:.22s}
+#landingBtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 28px rgba(16,185,129,.6)}
+#landingBtn:disabled{opacity:.55;cursor:not-allowed}
+.cam-sec{text-align:center;font-size:11px;color:rgba(255,255,255,.3)}
+/* FORM PANEL */
+.form-panel{background:#fff;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;overflow-y:auto}
+.fp-tabs{display:flex;background:#f1f5f9;border-radius:11px;padding:4px;margin-bottom:22px;gap:3px}
+.fp-tab{flex:1;padding:9px;border:none;background:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;color:#64748b;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.fp-tab.active{background:#1e3a8a;color:#fff;box-shadow:0 2px 8px rgba(30,58,138,.3)}
+.fp-title{font-size:20px;font-weight:900;color:#1e293b;margin-bottom:4px}
+.fp-sub{font-size:13px;color:#64748b;margin-bottom:20px}
+.fp-field{display:flex;flex-direction:column;gap:5px;margin-bottom:13px}
+.fp-field label{font-size:11.5px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:.4px}
+.fp-wrap{position:relative}
+.fp-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px}
+.fp-wrap input,.fp-wrap select{width:100%;padding:11px 12px 11px 36px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;color:#1e293b;background:#f8fafc;outline:none;transition:.2s}
+.fp-wrap input:focus,.fp-wrap select:focus{border-color:#1e3a8a;background:#fff;box-shadow:0 0 0 3px rgba(30,58,138,.08)}
+.fp-wrap select option{background:#fff;color:#1e293b}
+.fp-err{color:#ef4444;font-size:12px;min-height:16px;margin-top:-6px;margin-bottom:4px}
+.fp-btn{width:100%;padding:12px;border:none;border-radius:9px;font-size:14.5px;font-weight:800;cursor:pointer;transition:.22s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.fp-blue{background:#1e3a8a;color:#fff;box-shadow:0 4px 16px rgba(30,58,138,.3)}
+.fp-blue:hover{background:#1e40af;transform:translateY(-1px)}
+.fp-blue:disabled{opacity:.5;pointer-events:none}
+.fp-link{text-align:center;font-size:12.5px;color:#64748b;margin-top:12px}
+.fp-link button{background:none;border:none;cursor:pointer;font-size:12.5px;font-weight:700;color:#059669}
+.fp-link button.admin-link{color:#1e3a8a}
+.admin-hint{background:#ede9fe;border:1px solid #c4b5fd;border-radius:9px;padding:11px 13px;margin-bottom:14px;font-size:13px;color:#5b21b6}
+.admin-hint strong{display:block;margin-bottom:3px}
+/* STAT CARDS */
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat{border-radius:16px;padding:20px;position:relative;overflow:hidden;transition:.25s;cursor:default;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.stat:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:17px;margin-bottom:10px;background:rgba(255,255,255,.2)}
+.stat-val{font-size:32px;font-weight:900;color:#fff;line-height:1}
+.stat-label{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;font-weight:600}
+/* CARDS dark */
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;backdrop-filter:blur(12px)}
+.card-title{font-size:15px;font-weight:800;color:#e2e8f0;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.card-title i{color:#60a5fa}
+/* TABLE dark */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{text-align:left;color:rgba(255,255,255,.45);font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+tbody td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.05);color:#e2e8f0}
+tbody tr:hover td{background:rgba(255,255,255,.04)}
+/* BUTTONS dark */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.2s}
+.btn-g{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 4px 14px rgba(16,185,129,.3)}
+.btn-g:hover{transform:translateY(-2px)}
+.btn-b{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff}
+.btn-r{background:linear-gradient(135deg,#b91c1c,#ef4444);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15)}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+/* USER CARDS */
+.u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px}
+.u-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px;transition:.22s}
+.u-card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.35);border-color:rgba(255,255,255,.22)}
+/* PANELS */
+.panel{display:none;animation:fadeUp .4s ease both}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* ATTENDANCE OVERLAY */
+#attOv{position:fixed;inset:0;z-index:500;background:rgba(4,8,20,.96);display:none;flex-direction:column}
+#attOv.open{display:flex}
+.att-top{display:flex;align-items:center;justify-content:space-between;padding:13px 22px;border-bottom:1px solid rgba(255,255,255,.1);flex-shrink:0;background:rgba(6,11,26,.9)}
+.att-body{flex:1;display:grid;grid-template-columns:1fr 360px;overflow:hidden}
+.att-cam{position:relative;background:#000;overflow:hidden;display:flex;flex-direction:column}
+.att-cam-view{flex:1;position:relative;overflow:hidden}
+.att-cam-view img{width:100%;height:100%;object-fit:cover;display:block}
+.att-btn-bar{background:rgba(6,11,26,.92);border-top:1px solid rgba(255,255,255,.1);padding:14px 20px;display:flex;gap:10px;justify-content:center;flex-shrink:0}
+.att-info{background:rgba(8,14,30,.98);border-left:1px solid rgba(255,255,255,.1);padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:13px}
+.att-status{border-radius:13px;padding:16px;text-align:center}
+.asb-idle{background:rgba(76,139,255,.10);border:1px solid rgba(76,139,255,.25)}
+.asb-scan{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.3)}
+.asb-ok{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4)}
+.asb-err{background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.3)}
+.att-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px}
+.att-row:last-child{border-bottom:none}
+.arl{color:rgba(255,255,255,.45)}
+.arv{font-weight:700}
+/* RING */
+.ring-w{position:relative;width:72px;height:72px;margin:0 auto}
+.ring-w svg{transform:rotate(-90deg)}
+.ring-pct{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;color:#4ade80}
+/* ADMIN CAM OVERLAY */
+#adminCamOv{position:fixed;inset:0;z-index:500;background:rgba(4,8,20,.97);display:none;flex-direction:column}
+#adminCamOv.open{display:flex}
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.photo-wrap{position:relative;width:120px;height:120px;margin:0 auto 14px}
+.photo-wrap img{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;border:3px solid rgba(96,165,250,.5);cursor:pointer}
+.photo-cam-btn{position:absolute;bottom:4px;right:4px;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#059669,#10b981);display:grid;place-items:center;cursor:pointer;border:2px solid rgba(8,14,30,.98)}
+/* REGISTER CAM OVERLAY */
+#regCamOv{position:fixed;inset:0;z-index:600;background:rgba(4,8,20,.97);display:none;flex-direction:column}
+#regCamOv.open{display:flex}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:none;place-items:center}
+.modal-ov.open{display:grid}
+.modal-box{background:#1e293b;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:26px;width:min(500px,94vw);box-shadow:0 20px 50px rgba(0,0,0,.55);animation:fadeUp .3s ease both}
+/* TOAST */
+#toasts{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:9px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 17px;border-radius:12px;min-width:230px;background:rgba(10,18,36,.94);border:1px solid rgba(255,255,255,.1);border-left:4px solid #4ade80;box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:13px;animation:toastIn .35s ease both}
+.toast.error{border-left-color:#ef4444}
+.toast.info{border-left-color:#3b82f6}
+@keyframes toastIn{from{transform:translateX(60px);opacity:0}}
+/* CAL */
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:7px;margin-top:12px}
+.cd{border-radius:8px;padding:7px;text-align:center;border:1.5px solid rgba(255,255,255,.1);font-size:11.5px;background:rgba(255,255,255,.04);transition:.2s}
+.cd.present{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.4);color:#4ade80}
+.cd.absent{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.28);color:#f87171}
+/* FILTER */
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.filter-row label{font-size:11px;font-weight:700;color:rgba(255,255,255,.45);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+.filter-row input,.filter-row select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f0;border-radius:8px;padding:8px 11px;font-size:13px;outline:none}
+.filter-row input:focus,.filter-row select:focus{border-color:#60a5fa}
+/* PROGRESS */
+.prog-t{height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.prog-f{height:100%;background:linear-gradient(90deg,#059669,#4ade80);border-radius:99px;width:0;transition:width .4s}
+/* tags */
+.tag-g{background:#dcfce7;color:#15803d;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.tag-r{background:#fee2e2;color:#b91c1c;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.tag-b{background:rgba(96,165,250,.18);color:#93c5fd;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+@media(max-width:860px){.landing,.att-body,.profile-grid,.att-body{grid-template-columns:1fr!important}.sidebar{display:none}.topbar{left:0}.main{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="grid-bg"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar" style="display:none">
+  <div class="sb-logo">
+    <img src="/static/logos/INSA.png" alt="INSA" onerror="this.style.display='none'">
+    <div><div class="sn">INSA</div><div class="sd">Information Network<br>Security Administration</div></div>
+  </div>
+  <nav class="sb-nav" id="sbNav"></nav>
+  <div class="sb-bottom">
+    <button class="sn-item sb-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<header class="topbar" id="topbar">
+  <div class="tb-left">
+    <div class="tb-logos">
+      <img src="/static/logos/jimma.png" alt="JU" title="Jimma University" style="border-radius:50%;background:#c8dff0">
+      <img src="/static/logos/INSA.png" alt="INSA" title="INSA" style="border-radius:6px;background:#fff;padding:2px">
+    </div>
+    <div class="tb-div"></div>
+    <div class="tb-title">
+      <h1>AI Face Recognition Attendance System</h1>
+      <p>INSA — Information Network Security Administration</p>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-clock"><div class="tc" id="clkT">00:00:00</div><div class="td" id="clkD">—</div></div>
+    <div class="tb-user" id="tbUser"><i class="fas fa-user-circle"></i><span id="tbName">Guest</span></div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main" id="mainArea">
+
+  <!-- ═══ LANDING (login/register) ═══ -->
+  <div id="landingView" class="landing">
+    <!-- LEFT: Camera -->
+    <div class="cam-panel">
+      <div class="cam-hdr">
+        <h3><i class="fas fa-camera" style="color:#4ade80"></i> Live Face Recognition</h3>
+        <div class="cam-online"><span></span>Online</div>
+      </div>
+      <div class="cam-view" id="landCamBox">
+        <img id="landCamImg" src="" alt="Camera">
+        <div class="cbr tl"></div><div class="cbr tr"></div><div class="cbr bl"></div><div class="cbr br"></div>
+        <div class="scanline"></div>
+        <div class="face-chips" id="landChips"></div>
+      </div>
+      <div class="cam-bottom">
+        <div id="landingStatus"></div>
+        <button id="landingBtn" onclick="landingTakeAtt()">
+          <i class="fas fa-user-check" id="landBtnIcon" style="font-size:17px"></i>
+          <span id="landBtnTxt">Take Attendance</span>
+        </button>
+        <div class="cam-sec"><i class="fas fa-shield-alt"></i> Liveness check — photos rejected</div>
+      </div>
+    </div>
+    <!-- RIGHT: Forms -->
+    <div class="form-panel">
+      <div class="fp-tabs">
+        <button class="fp-tab active" id="tab-login" onclick="switchTab('login')"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <button class="fp-tab" id="tab-register" onclick="switchTab('register')"><i class="fas fa-user-plus"></i> Register</button>
+        <button class="fp-tab" id="tab-admin" onclick="switchTab('admin')"><i class="fas fa-shield-alt"></i> Admin</button>
+      </div>
+      <!-- LOGIN -->
+      <div id="form-login">
+        <div class="fp-title">Welcome back</div>
+        <div class="fp-sub">Login with your name and Employee ID</div>
+        <div class="fp-field"><label>Full Name</label><div class="fp-wrap"><i class="fas fa-user"></i><input id="lName" placeholder="e.g. Gudina Bogale" autocomplete="off"></div></div>
+        <div class="fp-field"><label>Employee / Student ID</label><div class="fp-wrap"><i class="fas fa-id-badge"></i><input id="lRoll" placeholder="e.g. INS-001" autocomplete="off"></div></div>
+        <div class="fp-err" id="lErr"></div>
+        <button class="fp-btn fp-blue" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <div class="fp-link">New? <button onclick="switchTab('register')">Register here</button> &nbsp;·&nbsp; <button class="admin-link" onclick="switchTab('admin')">Admin login</button></div>
+      </div>
+      <!-- REGISTER -->
+      <div id="form-register" style="display:none">
+        <div class="fp-title">Create Account</div>
+        <div class="fp-sub">Fill details → camera captures your face</div>
+        <div class="fp-field"><label>Full Name</label><div class="fp-wrap"><i class="fas fa-user"></i><input id="rName" placeholder="Enter full name" autocomplete="off"></div></div>
+        <div class="fp-field"><label>Employee / Student ID</label><div class="fp-wrap"><i class="fas fa-id-badge"></i><input id="rRoll" placeholder="e.g. INSA-2024-001"></div></div>
+        <div class="fp-field"><label>Department / Sector</label>
+          <div class="fp-wrap"><i class="fas fa-building"></i>
+            <select id="rDept">
+              <option value="">— Select Department —</option>
+              <option value="Human Resources">Human Resources (HR)</option>
+              <option value="Finance">Finance &amp; Budget</option>
+              <option value="ICT">ICT &amp; Systems</option>
+              <option value="Security">Information Security</option>
+              <option value="Legal">Legal &amp; Compliance</option>
+              <option value="Operations">Operations &amp; Logistics</option>
+              <option value="Planning">Planning &amp; Strategy</option>
+              <option value="Audit">Internal Audit</option>
+              <option value="PR">Public Relations</option>
+              <option value="Training">Training &amp; Development</option>
+              <option value="IT Support">IT Support</option>
+              <option value="Management">Management &amp; Executive</option>
+            </select></div></div>
+        <div class="fp-field"><label>Role</label>
+          <div class="fp-wrap"><i class="fas fa-tag"></i>
+            <select id="rRole">
+              <option value="employee">Employee</option>
+              <option value="student">Student / Intern</option>
+              <option value="staff">Staff</option>
+            </select></div></div>
+        <div class="fp-field"><label>Email (for weekly reports)</label><div class="fp-wrap"><i class="fas fa-envelope"></i><input id="rEmail" type="email" placeholder="your@email.com"></div></div>
+        <div class="fp-err" id="rErr"></div>
+        <button class="fp-btn fp-blue" id="regBtn" onclick="doRegister()"><i class="fas fa-camera"></i> Register &amp; Capture Face</button>
+        <div class="fp-link">Already registered? <button onclick="switchTab('login')">Login here</button></div>
+      </div>
+      <!-- ADMIN -->
+      <div id="form-admin" style="display:none">
+        <div class="admin-hint"><strong><i class="fas fa-key"></i> Default Credentials</strong>Username: <b>admin</b> &nbsp;·&nbsp; Password: <b>admin123</b></div>
+        <div class="fp-title">Admin Access</div>
+        <div class="fp-sub">Full system control</div>
+        <div class="fp-field"><label>Username</label><div class="fp-wrap"><i class="fas fa-user-shield"></i><input id="aUser" placeholder="admin" autocomplete="off"></div></div>
+        <div class="fp-field"><label>Password</label><div class="fp-wrap"><i class="fas fa-lock"></i><input id="aPwd" type="password" placeholder="admin123"></div></div>
+        <div class="fp-err" id="aErr"></div>
+        <button class="fp-btn" onclick="doAdminLogin()" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff"><i class="fas fa-shield-alt"></i> Admin Login</button>
+      </div>
+    </div>
+  </div><!-- /landing -->
+
+  <!-- ═══ APP VIEW (after login) ═══ -->
+  <div id="appView" style="display:none">
+    <div class="wrap">
+      <!-- Student: Take Attendance -->
+      <div class="panel" id="p-s-take">
+        <div style="text-align:center;padding:50px 20px">
+          <div style="font-size:60px;margin-bottom:16px">📷</div>
+          <h2 style="font-size:22px;font-weight:800;margin-bottom:10px">Take Your Attendance</h2>
+          <p style="color:var(--mut);margin-bottom:28px">Click below — camera opens and marks your attendance via face recognition.</p>
+          <button class="btn btn-g" style="margin:0 auto;font-size:15px;padding:14px 32px" onclick="openAttOv()"><i class="fas fa-camera" style="font-size:17px"></i> Open Camera &amp; Mark Attendance</button>
+        </div>
+      </div>
+      <!-- Student: My Attendance -->
+      <div class="panel" id="p-s-att">
+        <div class="stat-row" id="myStats"></div>
+        <div class="card"><div class="card-title"><i class="fas fa-calendar-alt"></i> Calendar</div><div class="cal-grid" id="myCal"></div></div>
+        <div class="card" style="margin-top:14px"><div class="card-title"><i class="fas fa-list"></i> Records</div>
+          <div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="myRecords"></tbody></table></div></div>
+      </div>
+      <!-- Student: Profile -->
+      <div class="panel" id="p-s-prof">
+        <div class="profile-grid">
+          <div class="card" style="text-align:center;padding:24px">
+            <div class="photo-wrap">
+              <img id="profPhoto" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%231e3a8a'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-size='40' fill='white' font-family='sans-serif'%3E%3F%3C/text%3E%3C/svg%3E" alt="Photo" onclick="document.getElementById('photoFile').click()" title="Click to change photo" style="cursor:pointer">
+              <div class="photo-cam-btn" onclick="document.getElementById('photoFile').click()"><i class="fas fa-camera" style="font-size:11px;color:#fff"></i></div>
+              <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+            </div>
+            <div id="profName" style="font-size:19px;font-weight:900;margin-bottom:4px"></div>
+            <div id="profBadge" style="display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(96,165,250,.18);color:#93c5fd;margin-bottom:6px"></div>
+            <div id="profDept" style="font-size:12px;color:var(--mut);margin-bottom:4px"></div>
+            <div id="profId" style="font-size:13px;color:var(--mut);margin-bottom:14px"></div>
+            <div id="profRing" style="margin:0 auto 8px"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:14px">
+              <div style="background:rgba(34,197,94,.12);border-radius:9px;padding:9px"><div id="profPres" style="font-size:19px;font-weight:800;color:#4ade80">0</div><div style="font-size:10px;color:var(--mut)">Present</div></div>
+              <div style="background:rgba(239,68,68,.12);border-radius:9px;padding:9px"><div id="profAbs" style="font-size:19px;font-weight:800;color:#f87171">0</div><div style="font-size:10px;color:var(--mut)">Absent</div></div>
+              <div style="background:rgba(251,191,36,.12);border-radius:9px;padding:9px"><div id="profBonus" style="font-size:19px;font-weight:800;color:#fbbf24">0</div><div style="font-size:10px;color:var(--mut)">Bonus⭐</div></div>
+            </div>
+            <button class="btn btn-g" onclick="openAttOv()" style="width:100%;margin-bottom:7px"><i class="fas fa-camera"></i> Take Attendance</button>
+            <button class="btn btn-ghost" onclick="openEditProf()" style="width:100%;margin-bottom:7px"><i class="fas fa-edit"></i> Edit Profile</button>
+            <button class="btn" onclick="reqWeeklyReport()" style="width:100%;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:12.5px;padding:9px"><i class="fas fa-envelope"></i> Email Weekly Report</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card"><div class="card-title"><i class="fas fa-id-card"></i> Account Info</div><div id="profInfo"></div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-calendar-alt"></i> Attendance Calendar <span style="font-size:11px;color:var(--mut);font-weight:400;margin-left:auto">✅ Present ❌ Absent ⭐ Bonus 🏖️ Weekend</span></div><div id="profCal" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px"></div></div>
+            <div class="card"><div class="card-title"><i class="fas fa-history"></i> Recent Activity</div>
+              <div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Status</th></tr></thead><tbody id="profActivity"></tbody></table></div></div>
+          </div>
+        </div>
+      </div>
+        <div class="stat-row" id="adminStats"></div>
+        <div class="card">
+          <div class="card-title"><i class="fas fa-eye"></i> Live Recognition <span id="liveCount" style="margin-left:auto;font-size:12px;color:var(--mut);font-weight:400"></span></div>
+          <div id="adminReco" style="display:flex;gap:9px;flex-wrap:wrap;min-height:44px;align-items:center;margin-bottom:14px"><span style="color:var(--mut);font-size:13px">No faces detected</span></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-g" id="btnAutoMark" onclick="adminToggle()"><i class="fas fa-play"></i> Start Auto-Mark</button>
+            <button class="btn btn-b" onclick="openAdminCam()"><i class="fas fa-video"></i> Open Camera View</button>
+          </div>
+          <div style="font-size:11px;color:var(--mut);margin-bottom:7px;text-transform:uppercase;letter-spacing:.7px">Marked Today</div>
+          <div id="markedToday" style="display:flex;gap:7px;flex-wrap:wrap"><span style="color:var(--mut);font-size:13px">None yet</span></div>
+        </div>
+      </div>
+      <!-- ADMIN: Users -->
+      <div class="panel" id="p-a-users">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <h2 style="font-size:18px;font-weight:800"><i class="fas fa-users" style="color:#60a5fa"></i> Registered Users</h2>
+          <div style="display:flex;gap:9px">
+            <input id="userSearch" placeholder="Search…" oninput="filterUsers()" style="background:rgba(255,255,255,.08);border:1px solid var(--bd);border-radius:9px;padding:8px 13px;font-size:13px;color:var(--txt);outline:none;width:170px">
+            <button class="btn btn-g" onclick="showRegModal()"><i class="fas fa-plus"></i> Register</button>
+          </div>
+        </div>
+        <div class="u-grid" id="usersGrid"></div>
+      </div>
+      <!-- ADMIN: Reports -->
+      <div class="panel" id="p-a-reports">
+        <div class="card" style="margin-bottom:14px">
+          <div class="filter-row">
+            <div><label>From</label><input type="date" id="rFrom"></div>
+            <div><label>To</label><input type="date" id="rTo"></div>
+            <div><label>Name</label><input type="text" id="rName" placeholder="All" style="width:150px"></div>
+            <div><label>Department</label>
+              <select id="rDept2">
+                <option value="">All</option>
+                <option>Human Resources</option><option>Finance</option><option>ICT</option>
+                <option>Security</option><option>Legal</option><option>Operations</option>
+                <option>Planning</option><option>Audit</option><option>PR</option>
+                <option>Training</option><option>IT Support</option><option>Management</option>
+              </select></div>
+            <button class="btn btn-b" onclick="loadReport()" style="align-self:flex-end"><i class="fas fa-filter"></i> Filter</button>
+            <button class="btn btn-g" onclick="dlCSV()" style="align-self:flex-end"><i class="fas fa-download"></i> Export CSV</button>
+          </div>
+        </div>
+        <div class="stat-row" id="deptStats"></div>
+        <div class="card"><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Name</th><th>ID</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="repBody"></tbody></table></div></div>
+      </div>
+      <!-- ADMIN: Charts & Analytics -->
+      <div class="panel" id="p-a-charts">
+        <!-- Filter bar -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="filter-row">
+            <div><label>From</label><input type="date" id="cFrom"></div>
+            <div><label>To</label><input type="date" id="cTo"></div>
+            <div><label>Department</label>
+              <select id="cDept">
+                <option value="">All</option>
+                <option>Human Resources</option><option>Finance</option><option>ICT</option>
+                <option>Security</option><option>Legal</option><option>Operations</option>
+                <option>Planning</option><option>Audit</option><option>PR</option>
+                <option>Training</option><option>IT Support</option><option>Management</option>
+              </select></div>
+            <div><label>Employee</label><input type="text" id="cName" placeholder="All" style="width:140px"></div>
+            <button class="btn btn-b" onclick="loadCharts()" style="align-self:flex-end"><i class="fas fa-chart-bar"></i> Generate</button>
+          </div>
+          <div id="chartSummary" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="card">
+            <div class="card-title"><i class="fas fa-chart-line"></i> Daily Attendance Trend</div>
+            <canvas id="chartDaily" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-chart-pie"></i> Department Attendance Today</div>
+            <canvas id="chartDept" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-chart-bar"></i> Top Employees by Attendance</div>
+            <canvas id="chartPerson" height="200"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-calendar-week"></i> Weekday Distribution</div>
+            <canvas id="chartWeekday" height="200"></canvas>
+          </div>
+        </div>
+        <!-- Weekly Email Report trigger -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title"><i class="fas fa-paper-plane"></i> Send Weekly Report</div>
+          <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+            <div><label style="font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px">Employee (blank = all)</label>
+              <input type="text" id="weeklyName" placeholder="All employees" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f0;border-radius:8px;padding:8px 11px;font-size:13px;outline:none"></div>
+            <button class="btn" onclick="sendWeeklyReport()" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:10px 20px"><i class="fas fa-envelope"></i> Send Now</button>
+          </div>
+          <p style="font-size:12px;color:rgba(255,255,255,.35);margin-top:8px"><i class="fas fa-info-circle"></i> Automatic weekly reports are sent every Saturday 08:00 to all employees with an email address.</p>
+        </div>
+      </div>
+      <!-- ADMIN: Settings -->
+      <div class="panel" id="p-a-settings">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-title"><i class="fas fa-lock"></i> Change Admin Password</div>
+            <div class="fp-field"><label>Current Password</label><div class="fp-wrap"><i class="fas fa-lock"></i><input type="password" id="pwOld" placeholder="Current"></div></div>
+            <div class="fp-field"><label>New Password</label><div class="fp-wrap"><i class="fas fa-key"></i><input type="password" id="pwNew" placeholder="Min 6 chars"></div></div>
+            <div class="fp-field"><label>Confirm</label><div class="fp-wrap"><i class="fas fa-key"></i><input type="password" id="pwConf" placeholder="Repeat"></div></div>
+            <button class="btn btn-g" onclick="changePw()"><i class="fas fa-save"></i> Save</button>
+          </div>
+          <div class="card"><div class="card-title"><i class="fas fa-microchip"></i> System Status</div><div id="sysInfo"></div></div>
+        </div>
+        <!-- Email Settings -->
+        <div style="margin-top:14px">
+          <div class="card">
+            <div class="card-title"><i class="fas fa-envelope-open-text"></i> Email Settings (Weekly Reports)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="fp-field"><label style="color:rgba(255,255,255,.45)">SMTP Host</label><div class="fp-wrap"><i class="fas fa-server"></i><input id="smtpHost" placeholder="smtp.gmail.com"></div></div>
+              <div class="fp-field"><label style="color:rgba(255,255,255,.45)">SMTP Port</label><div class="fp-wrap"><i class="fas fa-hashtag"></i><input id="smtpPort" placeholder="587"></div></div>
+              <div class="fp-field"><label style="color:rgba(255,255,255,.45)">Sender Email</label><div class="fp-wrap"><i class="fas fa-envelope"></i><input id="smtpEmail" placeholder="your-system@gmail.com"></div></div>
+              <div class="fp-field"><label style="color:rgba(255,255,255,.45)">App Password</label><div class="fp-wrap"><i class="fas fa-key"></i><input type="password" id="smtpPass" placeholder="Gmail App Password"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.65)">
+                <input type="checkbox" id="emailEnabled" style="width:16px;height:16px"> Enable email notifications
+              </label>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:12px">
+              <button class="btn btn-g" onclick="saveEmailCfg()"><i class="fas fa-save"></i> Save Email Config</button>
+              <button class="btn btn-ghost" onclick="testEmail()"><i class="fas fa-paper-plane"></i> Send Test Email</button>
+            </div>
+            <p style="font-size:11.5px;color:rgba(255,255,255,.3);margin-top:8px"><i class="fas fa-info-circle"></i> For Gmail: use an App Password (not your regular password). Enable 2FA → Google Account → Security → App Passwords.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<!-- ATTENDANCE OVERLAY -->
+<div id="attOv">
+  <div class="att-top">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#059669,#10b981);display:grid;place-items:center;font-size:18px">🧠</div>
+      <div><div style="font-size:15px;font-weight:800" id="attUser">—</div><div style="font-size:11.5px;color:rgba(255,255,255,.45)" id="attDetail">—</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="text-align:right"><div style="font-size:18px;font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums" id="attT">00:00:00</div><div style="font-size:11px;color:rgba(255,255,255,.4)" id="attD">—</div></div>
+      <button onclick="closeAttOv()" class="btn btn-ghost"><i class="fas fa-times"></i> Close</button>
+    </div>
+  </div>
+  <div class="att-body">
+    <div class="att-cam">
+      <div class="att-cam-view">
+        <img id="attCamImg" src="" alt="Camera">
+        <div class="cbr tl"></div><div class="cbr tr"></div><div class="cbr bl"></div><div class="cbr br"></div>
+        <div class="scanline"></div>
+        <div class="face-chips" id="attChips"></div>
+        <!-- recognition ring on camera -->
+        <div id="attRingCam" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none">
+          <div class="ring-w" style="width:90px;height:90px">
+            <svg width="90" height="90"><circle cx="45" cy="45" r="36" fill="rgba(0,0,0,.5)" stroke="rgba(255,255,255,.1)" stroke-width="8"/><circle cx="45" cy="45" r="36" fill="none" stroke="url(#rg1)" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" id="attArc"/><defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+            <div class="ring-pct" id="attRingPct" style="font-size:17px">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="att-btn-bar">
+        <button id="attBtn" onclick="takeAtt()" class="btn btn-g" style="font-size:15px;padding:13px 32px"><i class="fas fa-camera" style="font-size:17px"></i> Take Attendance</button>
+        <button id="attCancelBtn" onclick="cancelAtt()" class="btn btn-ghost" style="display:none"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+    <div class="att-info">
+      <div class="att-status asb-idle" id="attStatus">
+        <div style="font-size:36px;margin-bottom:8px" id="attSI">👀</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:4px" id="attST">Ready</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.45)" id="attSM">Press Take Attendance and look at the camera</div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:14px">
+        <div class="att-row"><span class="arl"><i class="fas fa-user"></i> Name</span><span class="arv" id="iName">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-id-card"></i> ID</span><span class="arv" id="iRoll">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-building"></i> Dept</span><span class="arv" id="iDept">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-calendar"></i> Date</span><span class="arv" id="iDate">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-clock"></i> Time</span><span class="arv" id="iTime">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-check-circle"></i> Status</span><span class="arv" id="iStatus"><span class="tag-b">Pending</span></span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div style="background:rgba(255,255,255,.05);border-radius:9px;padding:12px;text-align:center"><div id="iPres" style="font-size:24px;font-weight:800;color:#4ade80">—</div><div style="font-size:11px;color:var(--mut)">Present Days</div></div>
+        <div style="background:rgba(255,255,255,.05);border-radius:9px;padding:12px;text-align:center"><div id="iRate" style="font-size:24px;font-weight:800;color:#3b82f6">—</div><div style="font-size:11px;color:var(--mut)">Rate</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN CAMERA OVERLAY -->
+<div id="adminCamOv">
+  <div class="att-top">
+    <h2 style="font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px"><i class="fas fa-video" style="color:#4ade80"></i> Admin Camera — Auto-Mark</h2>
+    <button onclick="closeAdminCam()" class="btn btn-ghost"><i class="fas fa-times"></i> Close</button>
+  </div>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 300px;overflow:hidden">
+    <div style="position:relative;background:#000;overflow:hidden;display:flex;flex-direction:column">
+      <div style="flex:1;position:relative">
+        <img id="adminCamImg" src="" alt="Camera" style="width:100%;height:100%;object-fit:cover;display:block">
+        <div class="cbr tl"></div><div class="cbr tr"></div><div class="cbr bl"></div><div class="cbr br"></div>
+        <div class="scanline"></div>
+        <div class="face-chips" id="adminChips"></div>
+      </div>
+      <div class="att-btn-bar">
+        <button id="adminMarkBtn" onclick="adminToggle()" class="btn btn-g" style="font-size:15px;padding:13px 28px"><i class="fas fa-play" style="font-size:16px"></i> <span id="adminMarkTxt">Start Auto-Mark</span></button>
+        <button onclick="closeAdminCam()" class="btn btn-ghost"><i class="fas fa-times"></i> Close</button>
+      </div>
+    </div>
+    <div style="background:rgba(8,14,30,.98);border-left:1px solid rgba(255,255,255,.1);padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+      <div><div style="font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px">Recognized Now</div><div id="adminCamReco" style="display:flex;flex-direction:column;gap:6px"><span style="color:var(--mut);font-size:13px">Scanning…</span></div></div>
+      <div><div style="font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px">Marked Today</div><div id="adminCamMarked" style="display:flex;flex-direction:column;gap:6px"><span style="color:var(--mut);font-size:13px">None yet</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER CAPTURE OVERLAY -->
+<div id="regCamOv">
+  <div class="att-top">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#059669,#10b981);display:grid;place-items:center;font-size:18px">📸</div>
+      <div><div style="font-size:15px;font-weight:800" id="rcTitle">Capture Face</div><div style="font-size:11.5px;color:rgba(255,255,255,.4)" id="rcSub">Look at camera</div></div>
+    </div>
+    <div style="text-align:right"><div style="font-size:18px;font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums" id="rcT">00:00:00</div></div>
+  </div>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 320px;overflow:hidden">
+    <div style="position:relative;background:#000;overflow:hidden;display:flex;flex-direction:column">
+      <div style="flex:1;position:relative">
+        <img id="rcImg" src="" alt="Camera" style="width:100%;height:100%;object-fit:cover;display:block">
+        <div class="cbr tl"></div><div class="cbr tr"></div><div class="cbr bl"></div><div class="cbr br"></div>
+        <div class="scanline"></div>
+        <div class="face-chips" id="rcChips"></div>
+        <!-- capture ring -->
+        <div id="rcRingCam" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none">
+          <div class="ring-w" style="width:100px;height:100px">
+            <svg width="100" height="100"><circle cx="50" cy="50" r="40" fill="rgba(0,0,0,.55)" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="url(#rg2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" id="rcArc"/><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+            <div class="ring-pct" id="rcRingPct" style="font-size:18px">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="att-btn-bar">
+        <button id="rcStartBtn" onclick="startCapture()" class="btn btn-g" style="font-size:15px;padding:13px 32px"><i class="fas fa-camera" style="font-size:17px"></i> Start Face Capture</button>
+      </div>
+    </div>
+    <div style="background:rgba(8,14,30,.98);border-left:1px solid rgba(255,255,255,.1);padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+      <div class="att-status asb-idle" id="rcStatus">
+        <div style="font-size:32px;margin-bottom:8px">📸</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:4px" id="rcST">Ready</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.45)" id="rcSM">Press Start Face Capture and look at camera</div>
+      </div>
+      <div id="rcProgBox" style="display:none">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px"><span style="color:var(--mut)">Progress</span><span id="rcCount" style="color:#4ade80;font-weight:700">0 / 20</span></div>
+        <div class="prog-t"><div class="prog-f" id="rcBar"></div></div>
+      </div>
+      <div class="card" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:14px">
+        <div class="att-row"><span class="arl"><i class="fas fa-user"></i> Name</span><span class="arv" id="rcName2">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-id-card"></i> ID</span><span class="arv" id="rcRoll2">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-building"></i> Dept</span><span class="arv" id="rcDept2">—</span></div>
+        <div class="att-row"><span class="arl"><i class="fas fa-tag"></i> Role</span><span class="arv" id="rcRole2">—</span></div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.3);line-height:1.8"><b style="color:rgba(255,255,255,.5)">Tips:</b><br>✅ Look directly at camera<br>✅ Good lighting<br>✅ Hold still<br>⚡ 20 images captured automatically</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN REGISTER MODAL -->
+<div class="modal-ov" id="regModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h3 style="font-size:17px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:9px"><i class="fas fa-user-plus" style="color:#60a5fa"></i> Register New User</h3>
+      <button onclick="closeRegModal()" style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.08);border:none;cursor:pointer;color:rgba(255,255,255,.6);font-size:14px"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.5)">Full Name</label><div class="fp-wrap"><i class="fas fa-user"></i><input id="mrName" placeholder="Full name"></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.5)">Employee ID</label><div class="fp-wrap"><i class="fas fa-id-badge"></i><input id="mrRoll" placeholder="e.g. INSA-2024-001"></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.5)">Department</label>
+      <div class="fp-wrap"><i class="fas fa-building"></i>
+        <select id="mrDept">
+          <option value="">— Select —</option>
+          <option>Human Resources</option><option>Finance</option><option>ICT</option>
+          <option>Security</option><option>Legal</option><option>Operations</option>
+          <option>Planning</option><option>Audit</option><option>PR</option>
+          <option>Training</option><option>IT Support</option><option>Management</option>
+        </select></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.5)">Role</label>
+      <div class="fp-wrap"><i class="fas fa-tag"></i>
+        <select id="mrRole"><option value="employee">Employee</option><option value="student">Student</option><option value="staff">Staff</option></select></div></div>
+    <button class="btn btn-g" id="mrBtn" onclick="adminRegister()" style="width:100%;margin-top:6px;padding:12px"><i class="fas fa-user-check"></i> Register &amp; Capture Face</button>
+    <div id="mrCapBox" style="display:none;margin-top:12px">
+      <p style="font-size:13px;color:rgba(255,255,255,.45);margin-bottom:6px"><i class="fas fa-camera"></i> Look at camera — capturing 20 face samples…</p>
+      <div class="prog-t"><div class="prog-f" id="mrBar"></div></div>
+      <div id="mrLabel" style="font-size:12px;color:#60a5fa;margin-top:4px;font-weight:600">0 / 20</div>
+    </div>
+    <button onclick="closeRegModal()" style="margin-top:10px;width:100%;padding:9px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px">Cancel</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-ov" id="editProfModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h3 style="font-size:17px;font-weight:800;color:#e2e8f0;display:flex;align-items:center;gap:9px"><i class="fas fa-user-edit" style="color:#60a5fa"></i> Edit My Profile</h3>
+      <button onclick="closeEditProf()" style="width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.08);border:none;cursor:pointer;color:rgba(255,255,255,.6);font-size:14px"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="background:rgba(255,255,255,.04);border-radius:9px;padding:11px;margin-bottom:14px;font-size:13px;color:rgba(255,255,255,.45);line-height:2">
+      <div style="display:flex;justify-content:space-between"><span>Name:</span><b style="color:#e2e8f0" id="epName">—</b></div>
+      <div style="display:flex;justify-content:space-between"><span>ID:</span><b style="color:#e2e8f0" id="epRoll2">—</b></div>
+      <div style="font-size:11px;color:rgba(255,255,255,.25);margin-top:3px"><i class="fas fa-lock"></i> Name &amp; ID editable by admin only</div>
+    </div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.45)">Department</label>
+      <div class="fp-wrap"><i class="fas fa-building"></i>
+        <select id="epDept"><option value="">— Select —</option>
+          <option>Human Resources</option><option>Finance</option><option>ICT</option>
+          <option>Security</option><option>Legal</option><option>Operations</option>
+          <option>Planning</option><option>Audit</option><option>PR</option>
+          <option>Training</option><option>IT Support</option><option>Management</option>
+        </select></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.45)">Phone</label><div class="fp-wrap"><i class="fas fa-phone"></i><input id="epPhone" placeholder="+251 9XX XXX XXXX"></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.45)">Email</label><div class="fp-wrap"><i class="fas fa-envelope"></i><input id="epEmail" type="email" placeholder="you@insa.gov.et"></div></div>
+    <div class="fp-field"><label style="color:rgba(255,255,255,.45)">Bio</label><div class="fp-wrap"><i class="fas fa-align-left"></i><input id="epBio" placeholder="Short intro"></div></div>
+    <div id="epErr" style="color:#ef4444;font-size:12px;min-height:14px"></div>
+    <button class="btn btn-g" onclick="saveEditProf()" style="margin-top:6px"><i class="fas fa-save"></i> Save</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<script>
+// ═══════════════════════════════════════════════════════════
+// INSA AI Attendance — Single Clean JS (no duplicates)
+// ═══════════════════════════════════════════════════════════
+var TOKEN = localStorage.getItem('tk') || '';
+var ROLE  = localStorage.getItem('rl') || '';
+var UNAME = localStorage.getItem('un') || '';
+var _pollT = null, _attP = false, _landT = null, _rcP = false;
+var _rc_name='', _rc_target=20, _rc_face_t=null;
+var _adminCamT=null, _usersCache=[];
+
+function el(id){ return document.getElementById(id); }
+function qs(s) { return document.querySelector(s); }
+
+// API
+async function api(url, opts){
+  opts = opts || {};
+  try {
+    var h = {'Content-Type':'application/json'};
+    if(TOKEN) h['Authorization'] = 'Bearer ' + TOKEN;
+    var r = await fetch(url, {headers:h, ...opts});
+    return await r.json();
+  } catch(e){ return {error: e.message}; }
+}
+
+// Toast
+function toast(msg, type){
+  type = type || 'ok';
+  var c = el('toasts'), d = document.createElement('div');
+  d.className = 'toast' + (type==='error'?' error':type==='info'?' info':'');
+  var ic = type==='error'?'fa-circle-xmark':type==='info'?'fa-circle-info':'fa-check-circle';
+  var cl = type==='error'?'#ef4444':type==='info'?'#60a5fa':'#4ade80';
+  d.innerHTML = '<i class="fas '+ic+'" style="color:'+cl+';font-size:15px"></i><span>'+msg+'</span>';
+  c.appendChild(d);
+  setTimeout(function(){ d.style.animation='toastIn .3s reverse forwards'; setTimeout(function(){ d.remove(); }, 320); }, 3400);
+}
+
+// Clock
+function tick(){
+  var n=new Date(), ts=n.toLocaleTimeString('en-GB');
+  var ds=n.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  ['clkT','attT','rcT'].forEach(function(id){ var e=el(id); if(e) e.textContent=ts; });
+  ['clkD','attD'].forEach(function(id){ var e=el(id); if(e) e.textContent=ds; });
+  var iDate=el('iDate'), iTime=el('iTime');
+  if(iDate) iDate.textContent=n.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'});
+  if(iTime) iTime.textContent=ts;
+}
+setInterval(tick,1000); tick();
+
+// ── Tab switching (landing forms) ──────────────────────────
+function switchTab(t){
+  ['login','register','admin'].forEach(function(x){
+    var btn=el('tab-'+x), frm=el('form-'+x);
+    if(btn) btn.classList.toggle('active', x===t);
+    if(frm) frm.style.display = x===t ? 'block' : 'none';
+  });
+}
+
+// ── Landing camera ──────────────────────────────────────────
+function startLandCam(){
+  var img=el('landCamImg');
+  if(img && !img.src.includes('video_feed')) img.src='/video_feed';
+  if(!_landT) _landT=setInterval(landPoll,1500);
+}
+function stopLandCam(){
+  var img=el('landCamImg'); if(img) img.src='';
+  if(_landT){ clearInterval(_landT); _landT=null; }
+}
+async function landPoll(){
+  var d=await api('/api/public/scan'); if(!d||d.error) return;
+  var chips=el('landChips');
+  if(chips) chips.innerHTML=(d.faces||[]).map(function(f){
+    return '<div class="fc '+(f.name==='Unknown'?'unknown':'known')+'">'+(f.name==='Unknown'?'Unknown':f.name+(f.conf?' '+f.conf+'%':''))+'</div>';
+  }).join('');
+}
+
+// ── Landing Take Attendance button ──────────────────────────
+function setLandBtn(state, txt){
+  var btn=el('landingBtn'), ico=el('landBtnIcon'), sp=el('landBtnTxt');
+  if(!btn) return;
+  btn.disabled=(state==='loading');
+  if(ico) ico.className='fas '+(state==='ok'?'fa-check':state==='error'?'fa-times-circle':'fa-user-check')+' ';
+  if(sp) sp.textContent=txt||'Take Attendance';
+  btn.style.background=state==='ok'?'linear-gradient(135deg,#059669,#10b981)':
+                        state==='error'?'linear-gradient(135deg,#b91c1c,#ef4444)':
+                        state==='loading'?'linear-gradient(135deg,#1d4ed8,#3b82f6)':
+                        'linear-gradient(135deg,#059669,#10b981)';
+}
+function setLandStatus(msg, type){
+  var el2=el('landingStatus'); if(!el2) return;
+  el2.textContent=msg; el2.className=type||'';
+}
+async function landingTakeAtt(){
+  var img=el('landCamImg');
+  if(!img||!img.src.includes('video_feed')){
+    startLandCam(); setLandStatus('Camera starting…','info');
+    setTimeout(landingTakeAtt,2000); return;
+  }
+  setLandBtn('loading','Scanning…'); setLandStatus('Looking for your face…','info');
+  var d=await api('/api/public/scan');
+  if(!d||d.error||!d.camera){ setLandBtn('error','No Camera'); setLandStatus('Camera not connected','err'); setTimeout(function(){ setLandBtn('','Take Attendance'); setLandStatus(''); },3000); return; }
+  if(!d.model){ setLandBtn('error','No Model'); setLandStatus('AI model not loaded — ask admin','err'); setTimeout(function(){ setLandBtn('','Take Attendance'); setLandStatus(''); },4000); return; }
+  var known=(d.faces||[]).filter(function(f){ return f.name!=='Unknown'; });
+  var unk=(d.faces||[]).filter(function(f){ return f.name==='Unknown'; });
+  if(!d.faces||!d.faces.length){ setLandBtn('error','No Face'); setLandStatus('Position your face in front of the camera','err'); setTimeout(function(){ setLandBtn('','Take Attendance'); setLandStatus(''); },3500); return; }
+  if(!known.length&&unk.length){
+    setLandBtn('error','Not Registered');
+    setLandStatus('⚠️ Your face is not registered. Please click Register first!','err');
+    var rt=el('tab-register'); if(rt){ rt.style.boxShadow='0 0 0 3px rgba(251,191,36,.7)'; setTimeout(function(){ rt.style.boxShadow=''; },3000); }
+    setTimeout(function(){ setLandBtn('','Take Attendance'); setLandStatus(''); },5000); return;
+  }
+  setLandBtn('loading','Marking…');
+  var results=[];
+  for(var i=0;i<known.length;i++){
+    var f=known[i];
+    var r=await api('/api/public/mark',{method:'POST',body:JSON.stringify({name:f.name})});
+    results.push({name:f.name,r:r});
+  }
+  var ok=results.filter(function(x){ return x.r&&x.r.success; });
+  var already=results.filter(function(x){ return x.r&&x.r.already; });
+  if(ok.length){
+    setLandBtn('ok','✅ Marked!');
+    var f0=ok[0];
+    setLandStatus('✅ '+f0.name+' — Present today! '+f0.r.present+' days · '+f0.r.rate+'%','ok');
+    speakWeb('Welcome '+f0.name+'. Attendance marked successfully.');
+    toast(f0.name+' — attendance marked!','ok');
+  } else if(already.length){
+    setLandBtn('ok','✅ Already Present');
+    setLandStatus('✅ '+already[0].name+' already marked present today!','ok');
+  } else {
+    setLandBtn('error','Failed');
+    setLandStatus((results[0]&&results[0].r&&results[0].r.message)||'Failed','err');
+  }
+  setTimeout(function(){ setLandBtn('','Take Attendance'); setLandStatus(''); },5000);
+}
+
+// ── Login / Register / Admin ────────────────────────────────
+async function doLogin(){
+  var name=(el('lName').value||'').trim(), roll=(el('lRoll').value||'').trim();
+  el('lErr').textContent='';
+  if(!name||!roll){ el('lErr').textContent='Enter your name and ID'; return; }
+  var r=await api('/api/login',{method:'POST',body:JSON.stringify({name:name,roll:roll})});
+  if(!r.success){ el('lErr').textContent=r.message||'Login failed'; return; }
+  storeSession(r);
+}
+async function doRegister(){
+  var name=(el('rName').value||'').trim(), roll=(el('rRoll').value||'').trim();
+  var dept=(el('rDept').value||'').trim(), role=el('rRole').value;
+  var email=(el('rEmail')?(el('rEmail').value||'').trim():'');
+  el('rErr').textContent='';
+  if(!name||!roll){ el('rErr').textContent='Name and ID required'; return; }
+  if(!dept){ el('rErr').textContent='Please select your department'; return; }
+  var btn=el('regBtn'); btn.disabled=true; btn.textContent='Creating…';
+  var r=await api('/api/register',{method:'POST',body:JSON.stringify({name:name,roll:roll,department:dept,sector:dept,role:role,email:email})});
+  btn.disabled=false; btn.innerHTML='<i class="fas fa-camera"></i> Register & Capture Face';
+  if(!r.success){ el('rErr').textContent=r.message||'Registration failed'; return; }
+  TOKEN=r.token; ROLE=r.role; UNAME=r.name;
+  localStorage.setItem('tk',TOKEN); localStorage.setItem('rl',ROLE); localStorage.setItem('un',UNAME);
+  openRegCapture(name, roll, dept, role);
+  // Web Speech welcome
+  speakWeb('Welcome '+name+'. Your account has been created. Please look at the camera to capture your face.');
+}
+async function doAdminLogin(){
+  var u=(el('aUser').value||'').trim(), p=(el('aPwd').value||'').trim();
+  el('aErr').textContent='';
+  if(!u||!p){ el('aErr').textContent='Enter username and password'; return; }
+  var r=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})});
+  if(!r.success){ el('aErr').textContent=r.message||'Login failed'; return; }
+  storeSession(r);
+}
+function storeSession(r){
+  TOKEN=r.token; ROLE=r.role; UNAME=r.name;
+  localStorage.setItem('tk',TOKEN); localStorage.setItem('rl',ROLE); localStorage.setItem('un',UNAME);
+  bootApp();
+}
+async function doLogout(){
+  await api('/api/logout',{method:'POST',body:'{}'});
+  TOKEN=''; ROLE=''; UNAME='';
+  localStorage.removeItem('tk'); localStorage.removeItem('rl'); localStorage.removeItem('un');
+  if(_pollT) clearInterval(_pollT);
+  closeAttOv(); closeAdminCam(); closeRegCam();
+  el('appView').style.display='none';
+  el('sidebar').style.display='none';
+  el('landingView').style.display='grid';
+  el('tbName').textContent='Guest';
+  startLandCam();
+}
+
+// ── Boot ────────────────────────────────────────────────────
+async function bootApp(){
+  var c=await api('/api/check-auth');
+  if(!c.ok){ TOKEN=''; localStorage.removeItem('tk'); showLanding(); return; }
+  ROLE=c.role; UNAME=c.name;
+  localStorage.setItem('rl',ROLE); localStorage.setItem('un',UNAME);
+  stopLandCam();
+  el('landingView').style.display='none';
+  el('appView').style.display='block';
+  el('sidebar').style.display='flex';
+  el('tbName').textContent=UNAME;
+  buildNav();
+  if(ROLE==='admin'){ showPanel('p-a-dash'); startAdminPoll(); }
+  else{ showPanel('p-s-take'); loadMyAtt(); loadMyProfile(); startStudPoll(); }
+}
+function showLanding(){ el('landingView').style.display='grid'; el('appView').style.display='none'; el('sidebar').style.display='none'; startLandCam(); }
+
+// ── Sidebar nav ─────────────────────────────────────────────
+var S_NAV=[{ic:'fa-camera',p:'p-s-take',lbl:'Take Attendance'},{ic:'fa-chart-bar',p:'p-s-att',lbl:'My Attendance'},{ic:'fa-user-circle',p:'p-s-prof',lbl:'My Profile'}];
+var A_NAV=[{ic:'fa-home',p:'p-a-dash',lbl:'Dashboard'},{ic:'fa-users',p:'p-a-users',lbl:'Users'},{ic:'fa-chart-bar',p:'p-a-charts',lbl:'Charts'},{ic:'fa-clipboard-list',p:'p-a-reports',lbl:'Reports'},{ic:'fa-cog',p:'p-a-settings',lbl:'Settings'}];
+function buildNav(){
+  var c=el('sbNav'); c.innerHTML='';
+  (ROLE==='admin'?A_NAV:S_NAV).forEach(function(item){
+    var b=document.createElement('button');
+    b.className='sn-item'; b.dataset.p=item.p;
+    b.innerHTML='<i class="fas '+item.ic+'"></i>'+item.lbl;
+    b.onclick=function(){ showPanel(item.p); };
+    c.appendChild(b);
+  });
+}
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.sn-item').forEach(function(b){ b.classList.remove('active'); });
+  var p=el(id); if(p) p.classList.add('active');
+  var b=qs('.sn-item[data-p="'+id+'"]'); if(b) b.classList.add('active');
+  if(id==='p-a-users') loadUsers();
+  if(id==='p-a-reports') loadReport();
+  if(id==='p-a-charts') loadCharts();
+  if(id==='p-a-settings') { loadSysInfo(); loadEmailCfg(); }
+  if(id==='p-s-att') loadMyAtt();
+  if(id==='p-s-prof') loadMyProfile();
+}
+
+// ── Attendance overlay ──────────────────────────────────────
+function openAttOv(){
+  var ov=el('attOv'); ov.classList.add('open');
+  el('attCamImg').src='/video_feed';
+  el('attUser').textContent=UNAME;
+  var u=find_my_profile_cache();
+  el('attDetail').textContent=(ROLE||'employee')+' · '+(u&&u.roll?u.roll:'');
+  el('iName').textContent=UNAME;
+  var roll=u&&u.roll?u.roll:'—'; el('iRoll').textContent=roll;
+  var dept=u&&(u.department||u.sector)?u.department||u.sector:'—'; el('iDept').textContent=dept;
+  setAttStatus('idle','👀','Ready','Press Take Attendance and look at the camera');
+  el('attBtn').style.display='flex'; el('attBtn').disabled=false;
+  el('attBtn').innerHTML='<i class="fas fa-camera" style="font-size:17px"></i> Take Attendance';
+  el('attCancelBtn').style.display='none';
+  el('attRingCam').style.display='none';
+  loadAttInfo();
+}
+function closeAttOv(){
+  var ov=el('attOv'); ov.classList.remove('open');
+  el('attCamImg').src='';
+  _attP=false;
+  api('/api/my/cancel-att',{method:'POST',body:'{}'});
+}
+function setAttStatus(t,ic,title,msg){
+  var box=el('attStatus');
+  box.className='att-status asb-'+t;
+  el('attSI').textContent=ic; el('attST').textContent=title; el('attSM').textContent=msg;
+}
+function setAttRing(pct){
+  var a=el('attArc'), l=el('attRingPct');
+  if(a) a.style.strokeDashoffset=226.2-(pct/100)*226.2;
+  if(l) l.textContent=Math.round(pct)+'%';
+  if(pct>0){ el('attRingCam').style.display='block'; } else { el('attRingCam').style.display='none'; }
+}
+var _profCache=null;
+function find_my_profile_cache(){ return _profCache; }
+async function loadAttInfo(){
+  var d=await api('/api/my/attendance'); if(!d||d.error) return;
+  _profCache=d;
+  el('iRoll').textContent=d.roll||'—';
+  el('iStatus').innerHTML=d.marked_today?'<span class="tag-g"><i class="fas fa-check"></i> Present Today</span>':'<span class="tag-b">Not Marked Yet</span>';
+  el('iPres').textContent=d.present||0; el('iRate').textContent=(d.rate||0)+'%';
+}
+async function takeAtt(){
+  var r=await api('/api/my/take-attendance',{method:'POST',body:'{}'});
+  if(r.already){ setAttStatus('ok','✅','Already Marked','You are already present today!'); return; }
+  if(!r.success){ toast(r.message||'Error','error'); return; }
+  _attP=true;
+  el('attBtn').style.display='none'; el('attCancelBtn').style.display='flex';
+  setAttRing(0); setAttStatus('scan','🔍','Recognizing…','Hold still and look at the camera');
+  pollAtt();
+}
+async function cancelAtt(){
+  _attP=false;
+  await api('/api/my/cancel-att',{method:'POST',body:'{}'});
+  el('attBtn').style.display='flex'; el('attCancelBtn').style.display='none';
+  setAttRing(0); setAttStatus('idle','👀','Cancelled','Press Take Attendance to try again');
+}
+async function pollAtt(){
+  if(!_attP) return;
+  var s=await api('/api/my/att-status'); if(!s||s.error){ setTimeout(pollAtt,2000); return; }
+  var chips=el('attChips');
+  if(chips) chips.innerHTML=(s.recs||[]).map(function(r){ return '<div class="fc '+(r.name==='Unknown'?'unknown':'known')+'">'+(r.name==='Unknown'?'Unknown':r.name+' '+r.conf+'%')+'</div>'; }).join('');
+  if(s.done||s.marked_today){
+    _attP=false; setAttRing(100);
+    setAttStatus('ok','✅','Attendance Marked!','Successfully recorded — have a great day!');
+    el('iStatus').innerHTML='<span class="tag-g"><i class="fas fa-check"></i> Present Today</span>';
+    el('attBtn').innerHTML='<i class="fas fa-check"></i> Marked!'; el('attBtn').disabled=true; el('attBtn').style.display='flex';
+    el('attCancelBtn').style.display='none'; el('attRingCam').style.display='none';
+    speakWeb('Attendance marked successfully. Have a great day, '+UNAME+'.');
+    toast('Attendance marked!','ok'); loadMyAtt(); return;
+  }
+  if(s.other_in_frame&&!s.self_in_frame) setAttStatus('err','⚠️','Wrong Person','A different person is in frame');
+  else if(!s.self_in_frame){ setAttStatus('scan','👀','Looking…','No face — move closer'); setAttRing(0); }
+  else{ var pct=Math.round((s.hits/3)*100); setAttRing(pct); setAttStatus('scan','🔍','Recognizing…','Hold still · '+pct+'%'); }
+  setTimeout(pollAtt,1500);
+}
+
+// ── Student data ────────────────────────────────────────────
+function startStudPoll(){ if(_pollT) clearInterval(_pollT); _pollT=setInterval(function(){},10000); }
+async function loadMyAtt(){
+  var d=await api('/api/my/attendance'); if(!d||d.error) return;
+  _profCache=d;
+  var sb=el('myStats');
+  if(sb) sb.innerHTML='<div class="stat" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-val">'+( d.present||0)+'</div><div class="stat-label">Present Days</div></div>'+
+    '<div class="stat" style="background:linear-gradient(135deg,#dc2626,#ef4444)"><div class="stat-icon"><i class="fas fa-times-circle"></i></div><div class="stat-val">'+(d.absent||0)+'</div><div class="stat-label">Absent Days</div></div>'+
+    '<div class="stat" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><div class="stat-icon"><i class="fas fa-percent"></i></div><div class="stat-val">'+(d.rate||0)+'%</div><div class="stat-label">Attendance Rate</div></div>';
+  var cal=el('myCal');
+  if(cal){
+    var days=d.daily||{}, keys=Object.keys(days).sort().reverse();
+    cal.innerHTML=keys.length?keys.map(function(dt){ var p=dt.split('-'); return '<div class="cd '+days[dt]+'"><div style="font-weight:800;font-size:13px">'+p[2]+'/'+p[1]+'</div><div style="font-size:10px;text-transform:uppercase;margin-top:2px">'+days[dt]+'</div></div>'; }).join(''):'<p style="color:var(--mut);text-align:center;padding:16px">No records yet</p>';
+  }
+  var tb=el('myRecords');
+  if(tb){ var recs=(d.records||[]).slice().reverse(); tb.innerHTML=recs.length?recs.map(function(r,i){ return '<tr><td style="color:var(--mut)">'+(i+1)+'</td><td>'+r.Date+'</td><td>'+r.Time+'</td><td><span class="tag-g">Present</span></td></tr>'; }).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--mut);padding:20px">No records</td></tr>'; }
+}
+async function loadMyProfile(){
+  var d=await api('/api/my/profile'); if(!d||d.error) return;
+  _profCache=Object.assign(_profCache||{},d);
+  // Load photo with error fallback
+  var ph=el('profPhoto');
+  if(ph){
+    ph.onerror=function(){ ph.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ccircle cx='60' cy='60' r='60' fill='%231e3a8a'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-size='40' fill='white' font-family='sans-serif'%3E"+encodeURIComponent((d.name||'?').charAt(0).toUpperCase())+"%3C/text%3E%3C/svg%3E"; };
+    ph.src='/api/my/photo?t='+Date.now();
+  }
+  el('profName').textContent=d.name||'—';
+  el('profBadge').textContent=(d.role||'employee').toUpperCase();
+  if(el('profDept')) el('profDept').textContent=d.department||d.sector||'';
+  el('profId').textContent='ID: '+(d.roll||'—');
+  el('profPres').textContent=d.present_days||d.present||0;
+  if(el('profAbs')) el('profAbs').textContent=typeof d.absent!=='undefined'?d.absent:(d.total_days||d.total||0)-(d.present_days||d.present||0);
+  if(el('profBonus')) el('profBonus').textContent=d.bonus||0;
+  var rate=d.rate||0;
+  el('profRing').innerHTML='<canvas id="rateCanvas" width="90" height="90"></canvas><div style="text-align:center;font-size:14px;font-weight:800;color:#4ade80;margin-top:-55px;position:relative">'+rate+'%</div>';
+  setTimeout(function(){ drawRing(rate); },50);
+  var fields=[
+    ['fa-user','Full Name',d.name||'—'],
+    ['fa-id-badge','Employee ID',d.roll||'—'],
+    ['fa-tag','Role',d.role||'—'],
+    ['fa-building','Department',d.department||d.sector||'—'],
+    ['fa-phone','Phone',d.phone||'—'],
+    ['fa-envelope','Email',d.email||'—'],
+    ['fa-align-left','Bio',d.bio||'—'],
+    ['fa-images','Face Photos',(d.images||0)+' images in AI model'],
+    ['fa-database','Account Source',d.source||'—'],
+    ['fa-check-circle','Status Today',d.marked_today?'✅ Present':'⏰ Not marked yet']
+  ];
+  var pi=el('profInfo');
+  if(pi) pi.innerHTML=fields.map(function(f){
+    return '<div class="att-row"><span class="arl"><i class="fas '+f[0]+'"></i> '+f[1]+'</span><span class="arv" style="word-break:break-word;text-align:right;max-width:60%">'+f[2]+'</span></div>';
+  }).join('');
+  // Attendance calendar — full 2-month view, today highlighted
+  var cal=el('profCal');
+  if(cal && d.daily){
+    var days=d.daily;
+    var todayStr=new Date().toISOString().slice(0,10);
+    // Sort ascending (oldest first = easier to read like a calendar)
+    var keys=Object.keys(days).sort();
+    var DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var html='';
+    var lastMonth='';
+    keys.forEach(function(dt){
+      var st=days[dt];
+      var parts=dt.split('-');
+      var monthKey=parts[0]+'-'+parts[1];
+      var d2=new Date(dt);
+      var dow=d2.getDay();
+      var isToday=(dt===todayStr);
+      // Month header
+      if(monthKey!==lastMonth){
+        lastMonth=monthKey;
+        var mname=MONTH_NAMES[parseInt(parts[1],10)-1]+' '+parts[0];
+        // Day-of-week header row
+        html+='<div style="grid-column:1/-1;padding:6px 0 2px;font-size:11px;font-weight:800;color:#60a5fa;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px">'+mname+'</div>';
+        html+='<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(dn){ return '<div style="text-align:center;font-size:9px;font-weight:700;color:rgba(255,255,255,.3);padding:3px">'+dn+'</div>'; }).join('')+'</div>';
+      }
+      // Color logic
+      var bg,tc,bc,icon,ring='';
+      if(isToday){ ring='box-shadow:0 0 0 3px #60a5fa;'; }
+      if(st==='present'){ bg='rgba(34,197,94,.18)';tc='#4ade80';bc='rgba(34,197,94,.5)';icon='✅'; }
+      else if(st==='bonus'){ bg='rgba(251,191,36,.18)';tc='#fbbf24';bc='rgba(251,191,36,.5)';icon='⭐'; }
+      else if(st==='weekend'){ bg='rgba(255,255,255,.03)';tc='rgba(255,255,255,.2)';bc='rgba(255,255,255,.06)';icon='🏖️'; }
+      else{ bg='rgba(239,68,68,.12)';tc='#f87171';bc='rgba(239,68,68,.35)';icon='❌'; }
+      var dayNum=parseInt(parts[2],10);
+      var dayName=DAY_NAMES[dow];
+      html+='<div style="border-radius:7px;padding:5px 3px;text-align:center;border:1.5px solid '+bc+';background:'+bg+';'+ring+'cursor:default" title="'+dt+' ('+dayName+') — '+st+'">'
+        +'<div style="font-size:10px;color:'+tc+';opacity:.6">'+dayName+'</div>'
+        +'<div style="font-weight:800;font-size:13px;color:'+tc+(isToday?';text-decoration:underline':'')+'">'+(dayNum)+'</div>'
+        +'<div style="font-size:11px">'+icon+'</div>'
+        +'</div>';
+    });
+    cal.innerHTML=html;
+  }
+  // Recent activity table
+  var act=el('profActivity');
+  if(act){
+    var recs=(d.records||[]).slice(-10).reverse();
+    var dayNames2=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    act.innerHTML=recs.length?recs.map(function(r){
+      var dow2=new Date(r.Date).getDay();
+      var st2=r.Status||'Present';
+      var tc2=st2==='Bonus'?'color:#fbbf24':st2==='Present'?'color:#4ade80':'color:#f87171';
+      return '<tr><td>'+r.Date+'</td><td>'+dayNames2[dow2]+'</td><td>'+r.Time+'</td><td><span style="font-weight:700;'+tc2+'">'+st2+'</span></td></tr>';
+    }).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--mut);padding:12px">No records yet</td></tr>';
+  }
+}
+function drawRing(pct){
+  var c=el('rateCanvas'); if(!c) return;
+  var ctx=c.getContext('2d'); ctx.clearRect(0,0,90,90);
+  ctx.beginPath(); ctx.arc(45,45,32,0,Math.PI*2); ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=8; ctx.stroke();
+  if(pct>0){
+    ctx.beginPath(); ctx.arc(45,45,32,-Math.PI/2,-Math.PI/2+(pct/100)*Math.PI*2);
+    var g=ctx.createLinearGradient(0,0,90,0); g.addColorStop(0,'#059669'); g.addColorStop(1,'#4ade80');
+    ctx.strokeStyle=g; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
+  }
+}
+async function uploadPhoto(inp){
+  if(!inp.files||!inp.files[0]) return;
+  var form=new FormData(); form.append('photo',inp.files[0]);
+  var h={}; if(TOKEN) h['Authorization']='Bearer '+TOKEN;
+  var r=await fetch('/api/my/photo',{method:'POST',headers:h,body:form}).then(function(x){ return x.json(); }).catch(function(e){ return {error:e.message}; });
+  if(r.success){ toast('Photo updated!','ok'); el('profPhoto').src='/api/my/photo?t='+Date.now(); }
+  else toast(r.message||'Upload failed','error');
+  inp.value='';
+}
+function openEditProf(){
+  var d=_profCache||{};
+  el('epName').textContent=d.name||'—'; el('epRoll2').textContent=d.roll||'—';
+  el('epDept').value=d.department||d.sector||'';
+  el('epPhone').value=d.phone||''; el('epEmail').value=d.email||''; el('epBio').value=d.bio||'';
+  el('epErr').textContent=''; el('editProfModal').classList.add('open');
+}
+function closeEditProf(){ el('editProfModal').classList.remove('open'); }
+async function saveEditProf(){
+  var r=await api('/api/my/profile',{method:'PUT',body:JSON.stringify({department:el('epDept').value,sector:el('epDept').value,phone:el('epPhone').value,email:el('epEmail').value,bio:el('epBio').value})});
+  if(r.success){ toast('Profile updated!','ok'); closeEditProf(); loadMyProfile(); }
+  else el('epErr').textContent=r.message||'Error';
+}
+
+// ── Admin poll ──────────────────────────────────────────────
+function startAdminPoll(){ if(_pollT) clearInterval(_pollT); _pollT=setInterval(adminPoll,2500); adminPoll(); }
+async function adminPoll(){
+  var status=await api('/api/status'); if(!status||status.error) return;
+  var att=await api('/api/admin/attendance'); if(!att||att.error) return;
+  var setText=function(id,v){ var e=el(id); if(e) e.textContent=v; };
+  var sb=el('adminStats');
+  if(sb) sb.innerHTML='<div class="stat" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-val">'+(att.total_users||0)+'</div><div class="stat-label">Total Registered</div></div>'+
+    '<div class="stat" style="background:linear-gradient(135deg,#059669,#10b981)"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-val">'+(att.present_today||0)+'</div><div class="stat-label">Present Today</div></div>'+
+    '<div class="stat" style="background:linear-gradient(135deg,#dc2626,#ef4444)"><div class="stat-icon"><i class="fas fa-user-times"></i></div><div class="stat-val">'+(att.absent_today||0)+'</div><div class="stat-label">Absent Today</div></div>'+
+    '<div class="stat" style="background:linear-gradient(135deg,#b45309,#f59e0b)"><div class="stat-icon"><i class="fas fa-calendar-check"></i></div><div class="stat-val">'+(att.days||0)+'</div><div class="stat-label">Days Recorded</div></div>';
+  var recs=status.recognized||[];
+  var rr=el('adminReco');
+  if(rr) rr.innerHTML=recs.length?recs.map(function(r){ return '<div style="display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid '+(r.name==='Unknown'?'rgba(239,68,68,.5)':'rgba(74,222,128,.5)')+';background:'+(r.name==='Unknown'?'rgba(239,68,68,.1)':'rgba(74,222,128,.1)')+';font-size:12.5px;font-weight:700;color:'+(r.name==='Unknown'?'#f87171':'#4ade80')+'">'+(r.name==='Unknown'?'Unknown':r.name+' '+r.conf+'%')+'</div>'; }).join(''):'<span style="color:var(--mut);font-size:13px">No faces in frame</span>';
+  var cnt=el('liveCount'); if(cnt) cnt.textContent=recs.length?recs.length+' face'+(recs.length>1?'s':'')+' detected':'';
+  var mt=el('markedToday');
+  if(mt) mt.innerHTML=(status.marked_today||[]).length?(status.marked_today||[]).map(function(n){ return '<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);font-size:12px;font-weight:700;color:#4ade80"><i class="fas fa-check"></i>'+n+'</span>'; }).join(''):'<span style="color:var(--mut);font-size:13px">None yet</span>';
+  var bam=el('btnAutoMark');
+  if(bam){ bam.innerHTML=status.active?'<i class="fas fa-pause"></i> Stop Auto-Mark':'<i class="fas fa-play"></i> Start Auto-Mark'; bam.style.background=status.active?'linear-gradient(135deg,#b91c1c,#ef4444)':'linear-gradient(135deg,#059669,#10b981)'; }
+  var amt=el('adminMarkTxt'); if(amt) amt.textContent=status.active?'Stop Auto-Mark':'Start Auto-Mark';
+  var mb=el('adminMarkBtn'); if(mb) mb.style.background=status.active?'linear-gradient(135deg,#b91c1c,#ef4444)':'linear-gradient(135deg,#059669,#10b981)';
+  if(status.capture){
+    var pct=status.capture.count/status.capture.target*100;
+    var mb2=el('mrBar'); if(mb2) mb2.style.width=pct+'%';
+    var ml=el('mrLabel'); if(ml) ml.textContent=status.capture.count+' / '+status.capture.target;
+  }
+}
+async function adminToggle(){
+  var r=await api('/api/admin/toggle',{method:'POST',body:'{}'});
+  toast(r.active?'Auto-marking ON':'Auto-marking OFF',r.active?'ok':'info');
+}
+
+// ── Admin camera overlay ─────────────────────────────────────
+function openAdminCam(){
+  el('adminCamOv').classList.add('open');
+  el('adminCamImg').src='/video_feed';
+  if(!_adminCamT) _adminCamT=setInterval(adminCamPoll,2000);
+  adminCamPoll();
+}
+function closeAdminCam(){
+  el('adminCamOv').classList.remove('open');
+  el('adminCamImg').src='';
+  if(_adminCamT){ clearInterval(_adminCamT); _adminCamT=null; }
+}
+async function adminCamPoll(){
+  var s=await api('/api/status'); if(!s||s.error) return;
+  var recs=s.recognized||[];
+  var ac=el('adminChips'); if(ac) ac.innerHTML=recs.map(function(r){ return '<div class="fc '+(r.name==='Unknown'?'unknown':'known')+'">'+(r.name==='Unknown'?'Unknown':r.name+' '+r.conf+'%')+'</div>'; }).join('');
+  var acr=el('adminCamReco');
+  if(acr) acr.innerHTML=recs.length?recs.map(function(r){ return '<div style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;justify-content:space-between;font-size:13px;color:#fff"><span>'+r.name+'</span><span style="color:#4ade80">'+r.conf+'%</span></div>'; }).join(''):'<span style="color:var(--mut);font-size:13px">Scanning…</span>';
+  var marked=s.marked_today||[], acm=el('adminCamMarked');
+  if(acm) acm.innerHTML=marked.length?marked.map(function(n){ return '<div style="padding:7px 11px;border-radius:8px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.25);font-size:13px;color:#4ade80"><i class="fas fa-check"></i> '+n+'</div>'; }).join(''):'<span style="color:var(--mut);font-size:13px">None yet</span>';
+  var mt=el('adminMarkTxt'); if(mt) mt.textContent=s.active?'Stop Auto-Mark':'Start Auto-Mark';
+  var mb=el('adminMarkBtn'); if(mb) mb.style.background=s.active?'linear-gradient(135deg,#b91c1c,#ef4444)':'linear-gradient(135deg,#059669,#10b981)';
+}
+
+// ── Registration face capture overlay ───────────────────────
+var _rc_data={};
+function openRegCapture(name,roll,dept,role){
+  el('regCamOv').classList.add('open');
+  el('rcImg').src='/video_feed';
+  _rc_name=name; _rc_target=20; _rcP=false; _rc_data={name:name,roll:roll,dept:dept,role:role};
+  el('rcName2').textContent=name; el('rcRoll2').textContent=roll; el('rcDept2').textContent=dept; el('rcRole2').textContent=role;
+  el('rcST').textContent='Ready'; el('rcSM').textContent='Press Start Face Capture and look at camera';
+  el('rcProgBox').style.display='none'; el('rcRingCam').style.display='none';
+  el('rcBar').style.width='0%'; el('rcCount').textContent='0 / 20';
+  el('rcStartBtn').disabled=false; el('rcStartBtn').innerHTML='<i class="fas fa-camera" style="font-size:17px"></i> Start Face Capture';
+  if(!_rc_face_t) _rc_face_t=setInterval(rcFacePoll,1500);
+}
+async function rcFacePoll(){
+  var d=await api('/api/public/scan'); if(!d||d.error) return;
+  var c=el('rcChips'); if(c) c.innerHTML=(d.faces||[]).map(function(f){ return '<div class="fc '+(f.name==='Unknown'?'unknown':'known')+'">'+(f.name==='Unknown'?'Unknown':f.name)+'</div>'; }).join('');
+  var n=new Date(), rt=el('rcT'); if(rt) rt.textContent=n.toLocaleTimeString('en-GB');
+}
+function closeRegCam(){
+  el('regCamOv').classList.remove('open');
+  el('rcImg').src='';
+  _rcP=false;
+  if(_rc_face_t){ clearInterval(_rc_face_t); _rc_face_t=null; }
+  api('/api/my/cancel-att',{method:'POST',body:'{}'});
+}
+async function startCapture(){
+  if(!_rc_name) return;
+  var btn=el('rcStartBtn'); btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Capturing…';
+  el('rcProgBox').style.display='block';
+  el('rcST').textContent='Capturing…'; el('rcSM').textContent='Look at camera and hold still';
+  var r=await api('/api/admin/capture/'+encodeURIComponent(_rc_name),{method:'POST',body:JSON.stringify({count:_rc_target})});
+  if(!r.success){ toast(r.message||'Capture failed','error'); btn.disabled=false; btn.innerHTML='<i class="fas fa-camera"></i> Start Face Capture'; return; }
+  _rcP=true; pollCapture();
+}
+async function pollCapture(){
+  if(!_rcP) return;
+  var s=await api('/api/status'); if(!s||s.error){ setTimeout(pollCapture,2000); return; }
+  var cap=s.capture;
+  if(cap&&cap.name===_rc_name){
+    var pct=Math.round(cap.count/cap.target*100);
+    el('rcBar').style.width=pct+'%'; el('rcCount').textContent=cap.count+' / '+cap.target;
+    el('rcST').textContent='Capturing… '+cap.count+'/'+cap.target;
+    el('rcRingCam').style.display='block';
+    var a=el('rcArc'); if(a) a.style.strokeDashoffset=251.3-(pct/100)*251.3;
+    var rp=el('rcRingPct'); if(rp) rp.textContent=pct+'%';
+    if(cap.count>=cap.target){ _rcP=false; captureDone(); return; }
+  } else if(!cap&&_rcP){ _rcP=false; captureDone(); return; }
+  setTimeout(pollCapture,1000);
+}
+async function captureDone(){
+  el('rcST').textContent='Done! Retraining AI model…'; el('rcSM').textContent='20 face images saved. Training…';
+  el('rcBar').style.width='100%'; el('rcCount').textContent='20 / 20';
+  el('rcRingCam').style.display='none';
+  var t=await api('/api/admin/train',{method:'POST',body:'{}'});
+  el('rcST').textContent='✅ All Done!'; el('rcSM').textContent='Face captured and model updated. Click Go to Login.';
+  toast('Face captured! You can now log in.','ok');
+  var btn=el('rcStartBtn'); btn.disabled=false; btn.innerHTML='<i class="fas fa-check"></i> Done — Go to Login';
+  btn.onclick=function(){ closeRegCam(); bootApp(); };
+}
+
+// ── Admin users ──────────────────────────────────────────────
+async function loadUsers(){
+  var list=await api('/api/admin/users'); _usersCache=Array.isArray(list)?list:[];
+  renderUsers(_usersCache);
+}
+function filterUsers(){ var q=(el('userSearch').value||'').toLowerCase(); renderUsers(_usersCache.filter(function(u){ return u.name.toLowerCase().includes(q); })); }
+function renderUsers(list){
+  var g=el('usersGrid'); if(!g) return;
+  if(!list.length){ g.innerHTML='<p style="color:var(--mut);padding:20px">No users found</p>'; return; }
+  var ico={employee:'💼',student:'🎓',staff:'🏢',admin:'🛡️'};
+  g.innerHTML=list.map(function(u){
+    return '<div class="u-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px"><div style="width:48px;height:48px;border-radius:11px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:22px">'+(ico[u.role]||'👤')+'</div><span class="'+(u.present_today?'tag-g':'tag-r')+'">'+(u.present_today?'Present':'Absent')+'</span></div>'+
+      '<div style="font-weight:800;font-size:14px;color:#e2e8f0">'+u.name+'</div>'+
+      '<div style="font-size:12px;color:var(--mut);margin-top:5px;display:flex;flex-direction:column;gap:3px"><span><i class="fas fa-id-card"></i> '+(u.roll||'—')+'</span><span><i class="fas fa-building"></i> '+(u.department||u.sector||'—')+'</span><span><i class="fas fa-tag"></i> '+(u.role||'employee')+'</span><span><i class="fas fa-images"></i> '+(u.images||0)+' photos</span></div>'+
+      '<div style="display:flex;gap:7px;margin-top:10px">'+
+        '<button data-name="'+u.name.replace(/"/g,'&quot;')+'" class="u-recap-btn" style="flex:1;padding:8px;border:1px solid rgba(96,165,250,.5);border-radius:8px;background:rgba(96,165,250,.12);color:#93c5fd;cursor:pointer;font-size:12px;font-weight:700"><i class="fas fa-camera"></i> Recapture</button>'+
+        '<button data-name="'+u.name.replace(/"/g,'&quot;')+'" class="u-del-btn" style="padding:8px 11px;border:1px solid rgba(239,68,68,.4);border-radius:8px;background:rgba(239,68,68,.15);color:#fca5a5;cursor:pointer;font-size:13px"><i class="fas fa-trash"></i></button>'+
+      '</div></div>';
+  }).join('');
+  g.querySelectorAll('.u-recap-btn').forEach(function(b){ b.addEventListener('click',function(){ recaptureUser(b.dataset.name); }); });
+  g.querySelectorAll('.u-del-btn').forEach(function(b){ b.addEventListener('click',function(){ deleteUser(b.dataset.name); }); });
+}
+async function deleteUser(name){ if(!confirm('Delete '+name+'?')) return; var r=await api('/api/admin/users/'+encodeURIComponent(name),{method:'DELETE'}); if(r.success){ toast(name+' deleted','info'); loadUsers(); } else toast(r.message||'Error','error'); }
+async function recaptureUser(name){
+  var r=await api('/api/admin/capture/'+encodeURIComponent(name),{method:'POST',body:JSON.stringify({count:20})});
+  if(r.success){ toast('Capturing '+name,'info'); openAdminCam(); } else toast(r.message||'Error','error');
+}
+function showRegModal(){ el('regModal').classList.add('open'); el('mrCapBox').style.display='none'; el('mrBtn').disabled=false; el('mrName').value=''; el('mrRoll').value=''; }
+function closeRegModal(){ el('regModal').classList.remove('open'); }
+async function adminRegister(){
+  var name=(el('mrName').value||'').trim(), roll=(el('mrRoll').value||'').trim(), dept=(el('mrDept').value||'').trim(), role=el('mrRole').value;
+  if(!name||!roll){ toast('Name and ID required','error'); return; }
+  el('mrBtn').disabled=true;
+  var r=await api('/api/admin/users',{method:'POST',body:JSON.stringify({name:name,roll:roll,department:dept,sector:dept,role:role})});
+  if(!r.success){ toast(r.message||'Error','error'); el('mrBtn').disabled=false; return; }
+  toast(name+' registered! Capturing face…','ok');
+  el('mrCapBox').style.display='block'; el('mrBar').style.width='0%'; el('mrLabel').textContent='0 / 20';
+  await api('/api/admin/capture/'+encodeURIComponent(name),{method:'POST',body:JSON.stringify({count:20})});
+  loadUsers(); openAdminCam();
+}
+
+// ── Reports ──────────────────────────────────────────────────
+async function loadReport(){
+  var f=(el('rFrom').value||''), t=(el('rTo').value||''), n=(el('rName').value||''), d=(el('rDept2').value||'');
+  var qs=''; if(f) qs+='&start='+f; if(t) qs+='&end='+t; if(n) qs+='&name='+n; if(d) qs+='&dept='+d;
+  var data=await api('/api/admin/attendance'+(qs?'?'+qs.slice(1):''));
+  var recs=data.records||[], tb=el('repBody'); if(!tb) return;
+  tb.innerHTML=recs.length?recs.map(function(r,i){ return '<tr><td style="color:var(--mut)">'+(i+1)+'</td><td><b>'+r.Name+'</b></td><td>'+(r.Roll||'—')+'</td><td>'+(r.Department||'—')+'</td><td>'+r.Date+'</td><td>'+r.Time+'</td><td><span class="tag-g">'+r.Status+'</span></td></tr>'; }).join(''):'<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:20px">No records</td></tr>';
+}
+async function dlCSV(){
+  var f=(el('rFrom').value||''), t=(el('rTo').value||''), n=(el('rName').value||''), d=(el('rDept2').value||'');
+  var qs='token='+TOKEN; if(f) qs+='&start='+f; if(t) qs+='&end='+t; if(n) qs+='&name='+n; if(d) qs+='&dept='+d;
+  var r=await fetch('/api/admin/export?'+qs,{headers:{'Authorization':'Bearer '+TOKEN}});
+  if(!r.ok){ toast('Export failed','error'); return; }
+  var blob=await r.blob(), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='attendance_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  toast('CSV downloaded!','ok');
+}
+
+// ── Settings ─────────────────────────────────────────────────
+async function changePw(){
+  var o=(el('pwOld').value||''), n=(el('pwNew').value||''), c=(el('pwConf').value||'');
+  if(!o||!n||!c){ toast('All fields required','error'); return; }
+  if(n!==c){ toast('Passwords do not match','error'); return; }
+  var r=await api('/api/admin/settings',{method:'POST',body:JSON.stringify({old_password:o,new_password:n})});
+  if(r.success){ toast('Password changed!','ok'); el('pwOld').value=''; el('pwNew').value=''; el('pwConf').value=''; }
+  else toast(r.message||'Error','error');
+}
+async function loadSysInfo(){
+  var s=await api('/api/status'); var el2=el('sysInfo'); if(!el2||s.error) return;
+  var rows=[['Camera',s.camera?'✅ Connected':'❌ Not found'],['AI Model',s.model?'✅ Ready':'❌ Missing'],['Encodings',s.faces||0],['People',s.people||0],['Architecture','dlib ResNet-34'],['LFW Accuracy','99.38%']];
+  el2.innerHTML=rows.map(function(r){ return '<div class="att-row"><span class="arl">'+r[0]+'</span><span class="arv">'+r[1]+'</span></div>'; }).join('');
+}
+
+// ── Train endpoint (called after face capture) ────────────────
+// (declared in app.py as /api/admin/train if added, else silent)
+
+// ── Boot ─────────────────────────────────────────────────────
+(async function(){
+  if(TOKEN){ var c=await api('/api/check-auth'); if(c.ok){ bootApp(); return; } localStorage.removeItem('tk'); TOKEN=''; }
+  showLanding();
+})();
+
+// Enter key
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter') return;
+  var lv=el('landingView'); if(!lv||lv.style.display==='none') return;
+  if(el('form-login')&&el('form-login').style.display!=='none') doLogin();
+  else if(el('form-register')&&el('form-register').style.display!=='none') doRegister();
+  else if(el('form-admin')&&el('form-admin').style.display!=='none') doAdminLogin();
+});
+
+
+// ════════════════════════════════════════════════════════════
+// WEB SPEECH API — Voice Notifications (browser-side)
+// ════════════════════════════════════════════════════════════
+function speakWeb(msg){
+  if(!window.speechSynthesis) return;
+  try{
+    window.speechSynthesis.cancel();
+    var utt=new SpeechSynthesisUtterance(msg);
+    utt.rate=0.95; utt.pitch=1.0; utt.volume=1.0;
+    var voices=window.speechSynthesis.getVoices();
+    var eng=voices.find(function(v){ return v.lang.startsWith('en'); });
+    if(eng) utt.voice=eng;
+    window.speechSynthesis.speak(utt);
+  }catch(e){}
+}
+// Speak when attendance marked
+var _origPollAtt=pollAtt;
+
+// ════════════════════════════════════════════════════════════
+// WEEKLY REPORT
+// ════════════════════════════════════════════════════════════
+async function reqWeeklyReport(){
+  var r=await api('/api/my/weekly-report',{method:'POST',body:'{}'});
+  if(r.success){ toast(r.message,'ok'); speakWeb('Weekly report email sent.'); }
+  else toast(r.message||'No email configured — add your email in Edit Profile','error');
+}
+async function sendWeeklyReport(){
+  var name=(el('weeklyName')&&el('weeklyName').value||'').trim();
+  var body=name?JSON.stringify({name:name}):'{}';
+  var r=await api('/api/admin/send-weekly',{method:'POST',body:body});
+  if(r.success) toast('Report sent to '+r.count+' employee'+(r.count!==1?'s':''),'ok');
+  else toast(r.message||'Error','error');
+}
+
+// ════════════════════════════════════════════════════════════
+// CHARTS (Chart.js loaded from CDN)
+// ════════════════════════════════════════════════════════════
+var _chartInstances={};
+function destroyChart(id){
+  if(_chartInstances[id]){ _chartInstances[id].destroy(); delete _chartInstances[id]; }
+}
+function createChart(id,type,labels,datasets,opts){
+  destroyChart(id);
+  var c=el(id); if(!c) return;
+  _chartInstances[id]=new Chart(c,{type:type,data:{labels:labels,datasets:datasets},options:opts||{}});
+}
+
+async function loadCharts(){
+  if(typeof Chart==='undefined'){ toast('Chart.js loading…','info'); return; }
+  var f=(el('cFrom')&&el('cFrom').value)||'', t=(el('cTo')&&el('cTo').value)||'';
+  var dept=(el('cDept')&&el('cDept').value)||'', name=(el('cName')&&el('cName').value)||'';
+  var qs=''; if(f)qs+='&start='+f; if(t)qs+='&end='+t; if(dept)qs+='&dept='+encodeURIComponent(dept); if(name)qs+='&name='+encodeURIComponent(name);
+  var d=await api('/api/admin/chart-data'+(qs?'?'+qs.slice(1):''));
+  if(!d||d.error){ toast('Chart data error','error'); return; }
+
+  // Summary strip
+  var cs=el('chartSummary');
+  if(cs) cs.innerHTML=[
+    {lbl:'Total Records',val:d.total_records,col:'#3b82f6'},
+    {lbl:'Days Tracked',val:(d.daily||[]).length,col:'#059669'},
+    {lbl:'People',val:(d.per_person||[]).length,col:'#7c3aed'},
+    {lbl:'Departments',val:(d.departments||[]).length,col:'#b45309'}
+  ].map(function(x){ return '<div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:11px 16px;text-align:center"><div style="font-size:22px;font-weight:800;color:'+x.col+'">'+x.val+'</div><div style="font-size:11px;color:rgba(255,255,255,.45)">'+x.lbl+'</div></div>'; }).join('');
+
+  var darkOpts={plugins:{legend:{labels:{color:'rgba(255,255,255,.7)'}}},scales:{x:{ticks:{color:'rgba(255,255,255,.5)'},grid:{color:'rgba(255,255,255,.07)'}},y:{ticks:{color:'rgba(255,255,255,.5)'},grid:{color:'rgba(255,255,255,.07)'}}}};
+
+  // 1. Daily trend line chart
+  var daily=d.daily||[];
+  createChart('chartDaily','line',
+    daily.map(function(x){ return x.date; }),
+    [{label:'Attendance',data:daily.map(function(x){ return x.count; }),borderColor:'#4ade80',backgroundColor:'rgba(74,222,128,.12)',tension:0.3,fill:true,pointRadius:3}],
+    Object.assign({},darkOpts,{plugins:{legend:{display:false}}})
+  );
+
+  // 2. Department doughnut
+  var depts=d.departments||[];
+  createChart('chartDept','doughnut',
+    depts.map(function(x){ return x.dept; }),
+    [{data:depts.map(function(x){ return x.present; }),backgroundColor:['#4ade80','#3b82f6','#f59e0b','#f43f5e','#a855f7','#06b6d4','#10b981','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316']}],
+    {plugins:{legend:{labels:{color:'rgba(255,255,255,.7)'}}}}
+  );
+
+  // 3. Per-person horizontal bar
+  var people=(d.per_person||[]).slice(0,15);
+  createChart('chartPerson','bar',
+    people.map(function(x){ return x.name; }),
+    [
+      {label:'Present',data:people.map(function(x){ return x.present; }),backgroundColor:'rgba(74,222,128,.7)'},
+      {label:'Bonus⭐',data:people.map(function(x){ return x.bonus; }),backgroundColor:'rgba(251,191,36,.7)'}
+    ],
+    Object.assign({},darkOpts,{indexAxis:'y',plugins:{legend:{labels:{color:'rgba(255,255,255,.7)'}}}})
+  );
+
+  // 4. Weekday bar chart
+  var wd=d.weekdays||[];
+  var wdColors=['#3b82f6','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#f59e0b','#f59e0b'];
+  createChart('chartWeekday','bar',
+    wd.map(function(x){ return x.day; }),
+    [{label:'Count',data:wd.map(function(x){ return x.count; }),backgroundColor:wdColors}],
+    Object.assign({},darkOpts,{plugins:{legend:{display:false}}})
+  );
+}
+
+// ════════════════════════════════════════════════════════════
+// EMAIL CONFIG (admin settings)
+// ════════════════════════════════════════════════════════════
+async function loadEmailCfg(){
+  var r=await api('/api/admin/email-config');
+  if(!r||r.error) return;
+  if(el('smtpHost')) el('smtpHost').value=r.smtp_host||'smtp.gmail.com';
+  if(el('smtpPort')) el('smtpPort').value=r.smtp_port||587;
+  if(el('smtpEmail')) el('smtpEmail').value=r.sender_email||'';
+  if(el('emailEnabled')) el('emailEnabled').checked=!!r.enabled;
+}
+async function saveEmailCfg(){
+  var cfg={
+    smtp_host:(el('smtpHost')&&el('smtpHost').value)||'smtp.gmail.com',
+    smtp_port:parseInt((el('smtpPort')&&el('smtpPort').value)||'587'),
+    sender_email:(el('smtpEmail')&&el('smtpEmail').value)||'',
+    enabled:!!(el('emailEnabled')&&el('emailEnabled').checked)
+  };
+  if(el('smtpPass')&&el('smtpPass').value) cfg.sender_password=el('smtpPass').value;
+  var r=await api('/api/admin/email-config',{method:'POST',body:JSON.stringify(cfg)});
+  if(r.success) toast('Email config saved!','ok'); else toast(r.message||'Error','error');
+}
+async function testEmail(){
+  var email=prompt('Send test email to (enter email address):');
+  if(!email||!email.includes('@')){ toast('Enter a valid email address','error'); return; }
+  toast('Sending test email…','info');
+  var r=await api('/api/admin/test-email',{method:'POST',body:JSON.stringify({to:email})});
+  if(r.success) toast(r.message,'ok');
+  else toast('Email failed: '+r.message,'error');
+}
+
+// ════════════════════════════════════════════════════════════
+// Voice on successful attendance
+// ════════════════════════════════════════════════════════════
+(function patchAttVoice(){
+  var origPoll=window.pollAtt;
+  // Speak when attendance marked — patch happens after all functions defined
+  var _voiced=false;
+  var _checkInterval=setInterval(function(){
+    if(typeof pollAtt==='function' && !_voiced){
+      _voiced=true; clearInterval(_checkInterval);
+    }
+  },200);
+})();
+
+// Load Chart.js dynamically
+(function(){
+  if(typeof Chart==='undefined'){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+    s.onload=function(){ console.log('Chart.js loaded'); };
+    document.head.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>

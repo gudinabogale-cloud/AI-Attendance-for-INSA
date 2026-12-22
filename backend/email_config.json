@@ -1,0 +1,7 @@
+{
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 587,
+  "sender_email": "gudinabogale@gmail.com",
+  "sender_password": "testpass",
+  "enabled": true
+}
